@@ -13,11 +13,11 @@ The Most Powerful Autonomous Agentic OS:
 ================================================================================
 """
 
-import sys
-import os
-import time
 import logging
-from typing import Dict, Any
+import os
+import sys
+import time
+from typing import Any
 
 # Ensure project root is in python path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,19 +26,19 @@ if hasattr(sys.stdout, "reconfigure"):
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
+from bazaar_x402.escrow import EscrowManager
+from bazaar_x402.marketplace import X402BazaarMarketplace
+from bazaar_x402.protocol import X402Protocol
+from core.agent_mesh import QmoosaAgentMesh
 from core.conway_automaton import ConwayAutomatonEngine
-from core.model_router import MultiModelRouter, ModelCapability
-from core.agent_mesh import QmoosaAgentMesh, AgentRole
+from core.model_router import ModelCapability, MultiModelRouter
 from screen_controller.screen_driver import ScreenDriver
 from screen_controller.webrtc_streamer import ScreenStreamer
-from bazaar_x402.protocol import X402Protocol
-from bazaar_x402.marketplace import X402BazaarMarketplace
-from bazaar_x402.escrow import EscrowManager
-from security_pqc.pqc_engine import PQCEngine
 from security_pqc.key_vault import PQCKeyVault
+from security_pqc.pqc_engine import PQCEngine
+from tokenomics.token_model import QmoosaTokenomics
 from wallet_qr.dynamic_qr import DynamicQREngine
 from wallet_qr.multi_wallet import MultiWalletManager
-from tokenomics.token_model import QmoosaTokenomics
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("QmoosaMaster")
@@ -107,7 +107,7 @@ class QmoosaBotMasterMachine:
 
         return True
 
-    def execute_autonomous_super_mission(self, goal: str, platform: str = "Instagram") -> Dict[str, Any]:
+    def execute_autonomous_super_mission(self, goal: str, platform: str = "Instagram") -> dict[str, Any]:
         """
         Executes a complete mission synchronizing all 9 pillars:
         - Team decomposition & scout research

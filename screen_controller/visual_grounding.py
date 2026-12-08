@@ -4,9 +4,8 @@ Translates visual screen captures into calibrated (x, y) coordinates
 for autonomous OS and browser input manipulation.
 """
 
-from typing import Dict, List, Tuple, Any, Optional
-import math
 import logging
+from typing import Any
 
 logger = logging.getLogger("VisualGrounding")
 
@@ -21,10 +20,10 @@ class UIElement:
         self.confidence = confidence
 
     @property
-    def center(self) -> Tuple[int, int]:
+    def center(self) -> tuple[int, int]:
         return (self.x + self.width // 2, self.y + self.height // 2)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "label": self.label,
             "center": self.center,
@@ -44,7 +43,7 @@ class VisualGroundingEngine:
         self.viewport_width = viewport_width
         self.viewport_height = viewport_height
 
-    def parse_screen_elements(self, context_hint: str = "instagram_dm") -> List[UIElement]:
+    def parse_screen_elements(self, context_hint: str = "instagram_dm") -> list[UIElement]:
         """
         Simulates / executes visual segmentation on the active screen buffer.
         Returns recognized UI controls with calibrated bounding boxes.
@@ -72,7 +71,7 @@ class VisualGroundingEngine:
             ]
         return elements
 
-    def find_target_coordinate(self, query: str, context_hint: str = "instagram_dm", context: Optional[str] = None) -> Optional[Tuple[int, int]]:
+    def find_target_coordinate(self, query: str, context_hint: str = "instagram_dm", context: str | None = None) -> tuple[int, int] | None:
         """
         Finds the exact (x, y) center point of a targeted element query.
         """

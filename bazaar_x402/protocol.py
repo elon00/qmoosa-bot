@@ -4,12 +4,12 @@ Implements HTTP 402 (Payment Required) standard for machine-to-machine
 micro-settlements and autonomous agent service procurement.
 """
 
-from typing import Dict, Any, Optional
-import time
-import uuid
 import hashlib
 import hmac
 import logging
+import time
+import uuid
+from typing import Any
 
 logger = logging.getLogger("x402Protocol")
 
@@ -44,7 +44,7 @@ class X402Protocol:
         blockchain: str = "algorand",
         network: str = "mainnet",
         expiry_seconds: int = 300
-    ) -> Dict[str, str]:
+    ) -> dict[str, str]:
         """
         Generates RFC HTTP 402 headers for an agent requesting a micro-service.
         """
@@ -73,7 +73,7 @@ class X402Protocol:
         challenge_header: str,
         expected_amount: int,
         expected_receiver: str
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Verifies transaction authenticity, validates expiration, and enforces replay protection.
         """

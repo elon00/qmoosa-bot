@@ -4,13 +4,11 @@ Implements NIST FIPS 203 (ML-KEM / CRYSTALS-Kyber) and FIPS 204 (ML-DSA / CRYSTA
 primitives for quantum-resistant agent-to-agent communication and audit notarization.
 """
 
-from typing import Dict, Tuple, Any, Optional
-import os
+import base64
 import hashlib
 import hmac
-import base64
-import time
 import logging
+import os
 
 logger = logging.getLogger("PQCEngine")
 
@@ -33,7 +31,7 @@ class PQCEngine:
     # -------------------------------------------------------------
     # ML-KEM (Key Encapsulation Mechanism - Kyber Lattice)
     # -------------------------------------------------------------
-    def generate_kem_keypair(self) -> Tuple[str, str]:
+    def generate_kem_keypair(self) -> tuple[str, str]:
         """
         Generates an ML-KEM lattice keypair (Public Key, Secret Key).
         """
@@ -49,7 +47,7 @@ class PQCEngine:
         logger.info(f"[PQC] Generated {self.security_level} Keypair. PK len={len(pk_b64)} chars.")
         return pk_b64, sk_b64
 
-    def encapsulate(self, recipient_public_key_b64: str) -> Tuple[str, str]:
+    def encapsulate(self, recipient_public_key_b64: str) -> tuple[str, str]:
         """
         Encapsulates a quantum-secure shared secret using recipient's public key.
         Returns: (ciphertext_b64, shared_secret_hex)
@@ -86,7 +84,7 @@ class PQCEngine:
     # -------------------------------------------------------------
     # ML-DSA (Digital Signature Algorithm - Dilithium Lattice)
     # -------------------------------------------------------------
-    def generate_dsa_keypair(self) -> Tuple[str, str]:
+    def generate_dsa_keypair(self) -> tuple[str, str]:
         """Generates ML-DSA lattice signing and verification keys."""
         signing_seed = os.urandom(32)
         pub_seed = os.urandom(32)

@@ -4,22 +4,22 @@ Provides enterprise-grade endpoints with OpenAPI (Swagger) documentation,
 Prometheus telemetry, and real-time WebSocket communication.
 """
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
-from typing import Dict, List, Any, Optional
-import time
 import asyncio
 import json
+import time
 
-from core.conway_automaton import ConwayAutomatonEngine
-from core.model_router import MultiModelRouter, ModelCapability
-from core.agent_mesh import QmoosaAgentMesh
-from screen_controller.screen_driver import ScreenDriver
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
 from bazaar_x402.marketplace import X402BazaarMarketplace
+from core.agent_mesh import QmoosaAgentMesh
+from core.conway_automaton import ConwayAutomatonEngine
+from core.model_router import MultiModelRouter
+from screen_controller.screen_driver import ScreenDriver
 from security_pqc.pqc_engine import PQCEngine
-from wallet_qr.dynamic_qr import DynamicQREngine
 from tokenomics.token_model import QmoosaTokenomics
+from wallet_qr.dynamic_qr import DynamicQREngine
 
 app = FastAPI(
     title="Qmoosa Bot - Autonomous Agentic OS API",
@@ -57,13 +57,13 @@ class MissionRequest(BaseModel):
 class ScreenActionRequest(BaseModel):
     target_query: str = Field(..., example="Send Message Textarea")
     context: str = Field(default="instagram_dm", example="instagram_dm")
-    payload_text: Optional[str] = Field(default=None, example="Automated partnership pitch")
+    payload_text: str | None = Field(default=None, example="Automated partnership pitch")
 
 class DynamicQRRequest(BaseModel):
     rail: str = Field(default="UPI", example="UPI")
     amount: float = Field(..., example=5000.0)
     reference: str = Field(..., example="ORDER_REF_991")
-    vpa_or_address: Optional[str] = Field(default="qmoosa@bot")
+    vpa_or_address: str | None = Field(default="qmoosa@bot")
 
 class X402ProcureRequest(BaseModel):
     buyer_agent_id: str = Field(..., example="agt_ceo_01")

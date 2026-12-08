@@ -4,10 +4,9 @@ Implements Proof-of-Resolution (PoR) minting, 50% deflationary fee burning,
 and multi-tiered staking for autonomous compute swarms.
 """
 
-from typing import Dict, Any, List, Optional
-import math
-import time
 import logging
+import math
+from typing import Any
 
 logger = logging.getLogger("Tokenomics")
 
@@ -27,7 +26,7 @@ class QmoosaTokenomics:
         self.circulating_supply = initial_supply * 0.4
         self.total_burned = 0.0
         self.staking_pool = 0.0
-        self.user_stakes: Dict[str, float] = {}
+        self.user_stakes: dict[str, float] = {}
 
     def get_tier(self, staked_amount: float) -> str:
         if staked_amount >= 100_000:
@@ -38,7 +37,7 @@ class QmoosaTokenomics:
             return StakingTier.SCOUT
         return "Unstaked (Basic Access)"
 
-    def stake_tokens(self, user_address: str, amount: float) -> Dict[str, Any]:
+    def stake_tokens(self, user_address: str, amount: float) -> dict[str, Any]:
         if amount <= 0:
             raise ValueError("Staking amount must be positive")
         self.user_stakes[user_address] = self.user_stakes.get(user_address, 0.0) + amount
@@ -53,7 +52,7 @@ class QmoosaTokenomics:
             "staking_pool_total": self.staking_pool,
         }
 
-    def process_bazaar_fee_burn(self, transaction_amount: float, fee_percent: float = 0.02) -> Dict[str, Any]:
+    def process_bazaar_fee_burn(self, transaction_amount: float, fee_percent: float = 0.02) -> dict[str, Any]:
         """
         Deducts fee and burns 50% permanently (Deflationary mechanism).
         Remaining 50% allocated to DePIN compute node operators.
@@ -74,7 +73,7 @@ class QmoosaTokenomics:
             "cumulative_burned": self.total_burned,
         }
 
-    def reward_proof_of_resolution(self, agent_id: str, complexity_score: float) -> Dict[str, Any]:
+    def reward_proof_of_resolution(self, agent_id: str, complexity_score: float) -> dict[str, Any]:
         """
         Mints Proof-of-Resolution (PoR) reward to high-performing agent workers.
         Formula: Reward = Base * log(1 + Complexity)
@@ -92,7 +91,7 @@ class QmoosaTokenomics:
             "circulating_supply": self.circulating_supply,
         }
 
-    def get_token_metrics(self) -> Dict[str, Any]:
+    def get_token_metrics(self) -> dict[str, Any]:
         return {
             "token_symbol": "QMOOSA / QALGO",
             "total_supply": self.total_supply,

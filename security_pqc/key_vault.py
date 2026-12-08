@@ -4,22 +4,23 @@ Zero-Knowledge secure storage for API keys and blockchain seeds
 encrypted with Post-Quantum ML-KEM lattice cryptography.
 """
 
-from typing import Dict, Any, Optional
-import os
-import json
 import base64
 import hashlib
+import json
+from typing import Any
+
 from security_pqc.pqc_engine import PQCEngine
 
+
 class PQCKeyVault:
-    def __init__(self, vault_path: Optional[str] = None):
+    def __init__(self, vault_path: str | None = None):
         self.vault_path = vault_path or "qmoosa_vault.pqc"
         self.pqc = PQCEngine()
         self.master_pk, self.master_sk = self.pqc.generate_kem_keypair()
         self.dsa_vk, self.dsa_sk = self.pqc.generate_dsa_keypair()
-        self._secrets: Dict[str, str] = {}
+        self._secrets: dict[str, str] = {}
 
-    def store_secret(self, key_name: str, secret_value: str) -> Dict[str, Any]:
+    def store_secret(self, key_name: str, secret_value: str) -> dict[str, Any]:
         """
         Encrypts secret using an ephemeral ML-KEM shared secret.
         """
@@ -43,7 +44,7 @@ class PQCKeyVault:
         self._secrets[key_name] = json.dumps(record)
         return {"status": "STORED_PQC_SECURE", "key_name": key_name, "kem_algo": "ML-KEM-768"}
 
-    def retrieve_secret(self, key_name: str) -> Optional[str]:
+    def retrieve_secret(self, key_name: str) -> str | None:
         """
         Decapsulates ML-KEM shared secret and decrypts stored secret.
         """
@@ -60,7 +61,7 @@ class PQCKeyVault:
 
         return decrypted_bytes.decode()
 
-    def list_keys(self) -> Dict[str, Any]:
+    def list_keys(self) -> dict[str, Any]:
         return {
             "stored_keys": list(self._secrets.keys()),
             "vault_algorithm": "ML-KEM-768 + ML-DSA-65 (FIPS 203/204)",

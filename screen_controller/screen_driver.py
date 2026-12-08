@@ -4,11 +4,12 @@ Provides high-fidelity, anti-detect mouse movement with Bézier curve smoothing,
 human-like keystroke jitter, and virtual desktop interaction primitives.
 """
 
-from typing import Dict, List, Tuple, Any, Optional
-import time
-import random
-import math
 import logging
+import math
+import random
+import time
+from typing import Any
+
 from screen_controller.visual_grounding import VisualGroundingEngine
 
 logger = logging.getLogger("ScreenDriver")
@@ -22,14 +23,14 @@ class ScreenDriver:
     - Viewport inspection and action audit trail.
     """
 
-    def __init__(self, viewport: Tuple[int, int] = (1920, 1080)):
+    def __init__(self, viewport: tuple[int, int] = (1920, 1080)):
         self.width, self.height = viewport
         self.cursor_x = self.width // 2
         self.cursor_y = self.height // 2
         self.grounding = VisualGroundingEngine(self.width, self.height)
-        self.action_history: List[Dict[str, Any]] = []
+        self.action_history: list[dict[str, Any]] = []
 
-    def calculate_bezier_trajectory(self, start: Tuple[int, int], end: Tuple[int, int], steps: int = 15) -> List[Tuple[int, int]]:
+    def calculate_bezier_trajectory(self, start: tuple[int, int], end: tuple[int, int], steps: int = 15) -> list[tuple[int, int]]:
         """
         Generates a human-like cubic Bézier curve between start and target points.
         Bypasses simplistic linear movement anti-bot detectors.
@@ -56,7 +57,7 @@ class ScreenDriver:
             trajectory.append((int(bx), int(by)))
         return trajectory
 
-    def move_mouse(self, target_x: int, target_y: int, smooth: bool = True) -> Dict[str, Any]:
+    def move_mouse(self, target_x: int, target_y: int, smooth: bool = True) -> dict[str, Any]:
         target_x = max(0, min(self.width, target_x))
         target_y = max(0, min(self.height, target_y))
 
@@ -73,7 +74,7 @@ class ScreenDriver:
         logger.info(f"[ScreenDriver] Mouse moved to ({self.cursor_x}, {self.cursor_y})")
         return action
 
-    def click(self, target_x: Optional[int] = None, target_y: Optional[int] = None, button: str = "left") -> Dict[str, Any]:
+    def click(self, target_x: int | None = None, target_y: int | None = None, button: str = "left") -> dict[str, Any]:
         if target_x is not None and target_y is not None:
             self.move_mouse(target_x, target_y, smooth=True)
 
@@ -84,7 +85,7 @@ class ScreenDriver:
         logger.info(f"[ScreenDriver] Click executed ({button}) at ({self.cursor_x}, {self.cursor_y})")
         return action
 
-    def type_text(self, text: str, human_jitter: bool = True) -> Dict[str, Any]:
+    def type_text(self, text: str, human_jitter: bool = True) -> dict[str, Any]:
         typed = []
         for char in text:
             typed.append(char)
@@ -103,7 +104,7 @@ class ScreenDriver:
         logger.info(f"[ScreenDriver] Typed string (len={len(text)}) with human cadence.")
         return action
 
-    def navigate_and_interact(self, target_query: str, context: str = "instagram_dm", payload_text: Optional[str] = None) -> Dict[str, Any]:
+    def navigate_and_interact(self, target_query: str, context: str = "instagram_dm", payload_text: str | None = None) -> dict[str, Any]:
         """
         End-to-end visual execution:
         1. Locate target coordinate via Visual Grounding

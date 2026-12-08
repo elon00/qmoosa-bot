@@ -4,11 +4,10 @@ Connects and manages multi-chain crypto wallets (Solana, EVM, Algorand, Lightnin
 with autonomous signing authority and programmatic balance allocation.
 """
 
-from typing import Dict, Any, Optional
-import os
 import hashlib
-import time
 import logging
+import time
+from typing import Any
 
 logger = logging.getLogger("MultiWallet")
 
@@ -48,10 +47,10 @@ class MultiWalletManager:
             }
         }
 
-    def get_wallet_balances(self) -> Dict[str, Any]:
+    def get_wallet_balances(self) -> dict[str, Any]:
         return self.wallets
 
-    def execute_payout(self, chain: str, recipient: str, amount: float, token: Optional[str] = None) -> Dict[str, Any]:
+    def execute_payout(self, chain: str, recipient: str, amount: float, token: str | None = None) -> dict[str, Any]:
         """
         Executes autonomous programmatic transfer to reward or pay another agent/human.
         """
@@ -62,11 +61,7 @@ class MultiWalletManager:
         wallet = self.wallets[chain]
         txid = f"tx_{chain}_{hashlib.sha256(f'{recipient}:{amount}:{time.time()}'.encode()).hexdigest()[:16]}"
 
-        if chain == "algorand":
-            wallet["balance_native"] = max(0.0, wallet["balance_native"] - amount)
-        elif chain == "solana":
-            wallet["balance_native"] = max(0.0, wallet["balance_native"] - amount)
-        elif chain == "evm":
+        if chain == "algorand" or chain == "solana" or chain == "evm":
             wallet["balance_native"] = max(0.0, wallet["balance_native"] - amount)
 
         logger.info(f"[MultiWallet] Dispatched {amount} on {chain.upper()} to {recipient} [TxID: {txid}]")
