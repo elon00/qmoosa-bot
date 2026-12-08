@@ -4,11 +4,12 @@ Implements cellular automata-based dynamic agent scheduling, emergent task decom
 and self-healing fault tolerance.
 """
 
-from typing import Dict, List, Tuple, Any, Optional
-import numpy as np
+import logging
 import time
 import uuid
-import logging
+from typing import Any
+
+import numpy as np
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("ConwayAutomaton")
@@ -22,15 +23,15 @@ STATE_COMPLETED = 4   # Successfully Finished
 
 
 class AgentCell:
-    def __init__(self, x: int, y: int, role: str = "Worker", task_id: Optional[str] = None):
+    def __init__(self, x: int, y: int, role: str = "Worker", task_id: str | None = None):
         self.x = x
         self.y = y
         self.role = role
         self.task_id = task_id or str(uuid.uuid4())[:8]
         self.state = STATE_ACTIVE
         self.energy = 100
-        self.memory: Dict[str, Any] = {}
-        self.history: List[str] = []
+        self.memory: dict[str, Any] = {}
+        self.history: list[str] = []
         self.last_updated = time.time()
 
     def update_state(self, new_state: int, log_msg: str = ""):
@@ -39,7 +40,7 @@ class AgentCell:
         if log_msg:
             self.history.append(f"[{time.strftime('%X')}] {log_msg}")
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "coordinate": [self.x, self.y],
             "role": self.role,
@@ -60,11 +61,11 @@ class ConwayAutomatonEngine:
     def __init__(self, grid_size: int = 16):
         self.grid_size = grid_size
         self.grid = np.zeros((grid_size, grid_size), dtype=int)
-        self.cells: Dict[Tuple[int, int], AgentCell] = {}
+        self.cells: dict[tuple[int, int], AgentCell] = {}
         self.generation = 0
-        self.active_tasks_queue: List[Dict[str, Any]] = []
+        self.active_tasks_queue: list[dict[str, Any]] = []
 
-    def spawn_agent(self, x: int, y: int, role: str, task_payload: Dict[str, Any]) -> AgentCell:
+    def spawn_agent(self, x: int, y: int, role: str, task_payload: dict[str, Any]) -> AgentCell:
         x, y = x % self.grid_size, y % self.grid_size
         cell = AgentCell(x, y, role=role)
         cell.memory = task_payload
@@ -74,7 +75,7 @@ class ConwayAutomatonEngine:
         logger.info(f"[ConwayEngine] Agent '{role}' spawned at ({x}, {y}) [Task: {cell.task_id}]")
         return cell
 
-    def get_neighbors(self, x: int, y: int) -> List[Tuple[int, int]]:
+    def get_neighbors(self, x: int, y: int) -> list[tuple[int, int]]:
         neighbors = []
         for dx in [-1, 0, 1]:
             for dy in [-1, 0, 1]:
@@ -92,7 +93,7 @@ class ConwayAutomatonEngine:
                 active_count += 1
         return active_count
 
-    def tick(self) -> Dict[str, Any]:
+    def tick(self) -> dict[str, Any]:
         """
         Executes one evolutionary step across the multi-agent lattice.
         Applies Conway's Agentic Life Rules:
@@ -178,8 +179,8 @@ class ConwayAutomatonEngine:
             self.grid[x, y] = STATE_HEALING
             logger.warning(f"[ConwayEngine] Agent at ({x},{y}) entering self-healing: {error_reason}")
 
-    def get_matrix_snapshot(self) -> List[List[int]]:
+    def get_matrix_snapshot(self) -> list[list[int]]:
         return self.grid.tolist()
 
-    def get_all_agents(self) -> List[Dict[str, Any]]:
+    def get_all_agents(self) -> list[dict[str, Any]]:
         return [cell.to_dict() for cell in self.cells.values() if cell.state != STATE_DEAD]

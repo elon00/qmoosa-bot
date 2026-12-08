@@ -4,11 +4,11 @@ Provides dynamic multi-model orchestration with intelligent failover,
 cost optimization, and specialized capability dispatching.
 """
 
-from typing import Dict, List, Any, Optional
-import os
 import json
-import time
 import logging
+import os
+import time
+from typing import Any
 
 logger = logging.getLogger("ModelRouter")
 
@@ -35,14 +35,14 @@ class MultiModelRouter:
     - Redundancy & Latency metrics
     """
 
-    def __init__(self, api_keys: Optional[Dict[str, str]] = None):
+    def __init__(self, api_keys: dict[str, str] | None = None):
         self.api_keys = api_keys or {
             "ANTHROPIC_API_KEY": os.getenv("ANTHROPIC_API_KEY", "mock_anthropic_key"),
             "GEMINI_API_KEY": os.getenv("GEMINI_API_KEY", "mock_gemini_key"),
             "XAI_API_KEY": os.getenv("XAI_API_KEY", "mock_xai_key"),
             "LOCAL_MODEL_ENDPOINT": os.getenv("LOCAL_MODEL_ENDPOINT", "http://localhost:11434"),
         }
-        self.usage_stats: Dict[str, Dict[str, Any]] = {
+        self.usage_stats: dict[str, dict[str, Any]] = {
             AIModelProvider.CLAUDE_SONNET: {"calls": 0, "tokens": 0, "cost_usd": 0.0},
             AIModelProvider.GEMINI_FLASH: {"calls": 0, "tokens": 0, "cost_usd": 0.0},
             AIModelProvider.GROK_3: {"calls": 0, "tokens": 0, "cost_usd": 0.0},
@@ -67,7 +67,7 @@ class MultiModelRouter:
         has_screenshot: bool = False,
         realtime_web: bool = False,
         fallback: bool = True
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """
         Dispatches prompt to optimal model with automated fallback.
         """
@@ -103,7 +103,7 @@ class MultiModelRouter:
                 }
             raise e
 
-    def _dispatch(self, model: str, prompt: str, task_type: str, has_screenshot: bool) -> Dict[str, Any]:
+    def _dispatch(self, model: str, prompt: str, task_type: str, has_screenshot: bool) -> dict[str, Any]:
         """Simulates or calls the actual API endpoint for the chosen model"""
         if model == AIModelProvider.CLAUDE_SONNET:
             # High-precision Computer Use & Action generation
@@ -120,19 +120,19 @@ class MultiModelRouter:
         elif model == AIModelProvider.GEMINI_FLASH:
             # High-throughput multimodal parsing
             return {
-                "output": f"[Gemini 2.5 Multimodal] Analyzed screen buffer. Detected 14 UI elements, 0 CAPTCHAs, 1 modal dialog.",
+                "output": "[Gemini 2.5 Multimodal] Analyzed screen buffer. Detected 14 UI elements, 0 CAPTCHAs, 1 modal dialog.",
                 "token_count": 210
             }
         elif model == AIModelProvider.GROK_3:
             # Realtime X/Twitter & web intelligence
             return {
-                "output": f"[Grok 3 OSINT] Extracted 8 active influencer profiles matching criteria with recent high engagement.",
+                "output": "[Grok 3 OSINT] Extracted 8 active influencer profiles matching criteria with recent high engagement.",
                 "token_count": 450
             }
         else:
             # Local DeepSeek-R1 / Llama
             return {
-                "output": f"[DeepSeek-R1 Edge] Fast reasoning completed with zero external data exposure.",
+                "output": "[DeepSeek-R1 Edge] Fast reasoning completed with zero external data exposure.",
                 "token_count": 180
             }
 

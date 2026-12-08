@@ -4,10 +4,10 @@ Handles real-time screen frame broadcasting to the Flutter desktop/mobile client
 and supports 1-click human-in-the-loop manual takeover.
 """
 
-from typing import Dict, List, Any, Optional
+import logging
 import time
 import uuid
-import logging
+from typing import Any
 
 logger = logging.getLogger("ScreenStreamer")
 
@@ -22,9 +22,9 @@ class ScreenStreamer:
         self.session_id = f"stream_{uuid.uuid4().hex[:8]}"
         self.is_streaming = False
         self.manual_takeover_active = False
-        self.connected_viewers: List[str] = []
+        self.connected_viewers: list[str] = []
 
-    def start_stream(self) -> Dict[str, Any]:
+    def start_stream(self) -> dict[str, Any]:
         self.is_streaming = True
         logger.info(f"[ScreenStreamer] Virtual desktop stream started. Session: {self.session_id}")
         return {
@@ -35,12 +35,12 @@ class ScreenStreamer:
             "webrtc_ice_servers": [{"urls": "stun:stun.l.google.com:19302"}],
         }
 
-    def stop_stream(self) -> Dict[str, Any]:
+    def stop_stream(self) -> dict[str, Any]:
         self.is_streaming = False
         logger.info(f"[ScreenStreamer] Virtual desktop stream stopped for {self.session_id}")
         return {"status": "STOPPED", "session_id": self.session_id}
 
-    def request_human_takeover(self, reason: str = "2FA_OR_CAPTCHA_DETECTED") -> Dict[str, Any]:
+    def request_human_takeover(self, reason: str = "2FA_OR_CAPTCHA_DETECTED") -> dict[str, Any]:
         """Pauses autonomous agent actions and transfers mouse/keyboard authority to user."""
         self.manual_takeover_active = True
         logger.warning(f"[ScreenStreamer] EMERGENCY HUMAN TAKEOVER TRIGGERED: {reason}")
@@ -51,13 +51,13 @@ class ScreenStreamer:
             "timestamp": time.time(),
         }
 
-    def release_human_takeover(self) -> Dict[str, Any]:
+    def release_human_takeover(self) -> dict[str, Any]:
         """Restores autonomous control to the Qmoosa Bot Agent Mesh."""
         self.manual_takeover_active = False
         logger.info("[ScreenStreamer] Human takeover released. Restoring agent automation.")
         return {"status": "AGENT_CONTROL_RESTORED", "timestamp": time.time()}
 
-    def get_status(self) -> Dict[str, Any]:
+    def get_status(self) -> dict[str, Any]:
         return {
             "session_id": self.session_id,
             "is_streaming": self.is_streaming,

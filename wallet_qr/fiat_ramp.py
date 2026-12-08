@@ -3,17 +3,17 @@ Qmoosa Bot - Fiat Ramp & Webhook Verifier
 Processes inbound fiat payments (UPI, Stripe, SEPA) and triggers autonomous token minting or agent dispatch.
 """
 
-from typing import Dict, Any, Optional
-import time
 import logging
+import time
+from typing import Any
 
 logger = logging.getLogger("FiatRamp")
 
 class FiatRampVerifier:
     def __init__(self):
-        self.confirmed_fiat_payments: Dict[str, Dict[str, Any]] = {}
+        self.confirmed_fiat_payments: dict[str, dict[str, Any]] = {}
 
-    def process_webhook_event(self, provider: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+    def process_webhook_event(self, provider: str, payload: dict[str, Any]) -> dict[str, Any]:
         """
         Parses webhook callback from UPI PSP / Stripe / Razorpay.
         """

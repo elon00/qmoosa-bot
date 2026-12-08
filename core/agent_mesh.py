@@ -4,12 +4,13 @@ Manages collaborative multi-agent teams (CEO, Scout, Operator, Auditor, Healer).
 Integrates with Conway Automaton for dynamic swarm orchestration.
 """
 
-from typing import Dict, List, Any, Optional
-import uuid
-import time
 import logging
+import time
+import uuid
+from typing import Any
+
 from core.conway_automaton import ConwayAutomatonEngine
-from core.model_router import MultiModelRouter, ModelCapability
+from core.model_router import ModelCapability, MultiModelRouter
 
 logger = logging.getLogger("AgentMesh")
 
@@ -27,11 +28,11 @@ class QmoosaAgentMesh:
     with the underlying Conway Automaton and Multi-Model Router.
     """
 
-    def __init__(self, automaton: Optional[ConwayAutomatonEngine] = None, router: Optional[MultiModelRouter] = None):
+    def __init__(self, automaton: ConwayAutomatonEngine | None = None, router: MultiModelRouter | None = None):
         self.automaton = automaton or ConwayAutomatonEngine(grid_size=16)
         self.router = router or MultiModelRouter()
-        self.team: Dict[str, Dict[str, Any]] = {}
-        self.mission_log: List[Dict[str, Any]] = []
+        self.team: dict[str, dict[str, Any]] = {}
+        self.mission_log: list[dict[str, Any]] = []
         self._initialize_core_team()
 
     def _initialize_core_team(self):
@@ -55,7 +56,7 @@ class QmoosaAgentMesh:
             }
         logger.info("[AgentMesh] Core team initialized across Conway lattice coordinates.")
 
-    def run_collaborative_mission(self, mission_goal: str, target_platform: str = "Instagram") -> Dict[str, Any]:
+    def run_collaborative_mission(self, mission_goal: str, target_platform: str = "Instagram") -> dict[str, Any]:
         """
         Executes an end-to-end autonomous business workflow:
         1. CEO decomposes mission & allocates budget.
@@ -119,7 +120,7 @@ class QmoosaAgentMesh:
         self.mission_log.append(entry)
         logger.info(f"[{role}] {action}")
 
-    def get_team_status(self) -> Dict[str, Any]:
+    def get_team_status(self) -> dict[str, Any]:
         return {
             role: {
                 "status": data["status"],

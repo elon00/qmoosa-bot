@@ -9,25 +9,25 @@ Executes an end-to-end viral showcase:
 6. Signs tamper-proof audit certificates using Post-Quantum Cryptography (ML-DSA)
 """
 
-import time
-import json
 import logging
-import sys
 import os
+import sys
+import time
+
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8")
 
-from core.conway_automaton import ConwayAutomatonEngine
-from core.model_router import MultiModelRouter, ModelCapability
-from core.agent_mesh import QmoosaAgentMesh
-from screen_controller.screen_driver import ScreenDriver
 from bazaar_x402.marketplace import X402BazaarMarketplace
+from core.agent_mesh import QmoosaAgentMesh
+from core.conway_automaton import ConwayAutomatonEngine
+from core.model_router import MultiModelRouter
+from screen_controller.screen_driver import ScreenDriver
 from security_pqc.pqc_engine import PQCEngine
-from wallet_qr.dynamic_qr import DynamicQREngine
 from tokenomics.token_model import QmoosaTokenomics
+from wallet_qr.dynamic_qr import DynamicQREngine
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger("ProofOfAgentDemo")

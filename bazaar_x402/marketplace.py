@@ -3,10 +3,11 @@ Qmoosa Bot - x402 Agentic Bazaar Marketplace
 Decentralized service discovery and micro-service trading between autonomous agents.
 """
 
-from typing import Dict, List, Any, Optional
+import logging
 import time
 import uuid
-import logging
+from typing import Any
+
 from bazaar_x402.protocol import X402Protocol
 
 logger = logging.getLogger("x402Marketplace")
@@ -22,7 +23,7 @@ class AgentServiceListing:
         self.rating = 5.0
         self.total_completed = 0
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "service_id": self.service_id,
             "provider_id": self.provider_id,
@@ -40,10 +41,10 @@ class X402BazaarMarketplace:
     Peer-to-peer bazaar where specialized agents advertise and buy capabilities.
     """
 
-    def __init__(self, protocol: Optional[X402Protocol] = None):
+    def __init__(self, protocol: X402Protocol | None = None):
         self.protocol = protocol or X402Protocol()
-        self.registry: Dict[str, AgentServiceListing] = {}
-        self.order_history: List[Dict[str, Any]] = []
+        self.registry: dict[str, AgentServiceListing] = {}
+        self.order_history: list[dict[str, Any]] = []
         self._seed_default_listings()
 
     def _seed_default_listings(self):
@@ -57,10 +58,10 @@ class X402BazaarMarketplace:
             listing = AgentServiceListing(pid, name, cost, token, sla)
             self.registry[listing.service_id] = listing
 
-    def list_services(self) -> List[Dict[str, Any]]:
+    def list_services(self) -> list[dict[str, Any]]:
         return [listing.to_dict() for listing in self.registry.values()]
 
-    def request_service_order(self, buyer_agent_id: str, service_id: str) -> Dict[str, Any]:
+    def request_service_order(self, buyer_agent_id: str, service_id: str) -> dict[str, Any]:
         """
         Buyer agent initiates procurement. Generates x402 payment challenge.
         """
@@ -91,7 +92,7 @@ class X402BazaarMarketplace:
         logger.info(f"[Bazaar] Order '{order_id}' created for buyer '{buyer_agent_id}'")
         return order
 
-    def settle_order(self, order_id: str, payment_proof_txid: str) -> Dict[str, Any]:
+    def settle_order(self, order_id: str, payment_proof_txid: str) -> dict[str, Any]:
         """
         Settles order upon valid payment proof, delivering output to buyer agent.
         """

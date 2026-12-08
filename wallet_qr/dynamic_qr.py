@@ -4,11 +4,10 @@ Generates dynamic QR codes for instant Fiat (UPI, SEPA) and Crypto (Solana, Algo
 facilitating seamless human-to-agent and agent-to-agent payments.
 """
 
-from typing import Dict, Any, Optional
-import urllib.parse
 import base64
-import json
 import logging
+import urllib.parse
+from typing import Any
 
 logger = logging.getLogger("DynamicQR")
 
@@ -29,7 +28,7 @@ class DynamicQREngine:
     def __init__(self, merchant_name: str = "Qmoosa Autonomous Bot"):
         self.merchant_name = merchant_name
 
-    def generate_upi_qr(self, vpa: str, amount_inr: float, transaction_ref: str, note: str = "Agent Bounty") -> Dict[str, Any]:
+    def generate_upi_qr(self, vpa: str, amount_inr: float, transaction_ref: str, note: str = "Agent Bounty") -> dict[str, Any]:
         """
         Generates NPCI-compliant UPI Dynamic QR code URI.
         """
@@ -45,7 +44,7 @@ class DynamicQREngine:
         uri = f"upi://pay?{urllib.parse.urlencode(params)}"
         return self._package_qr_response(PaymentRail.UPI, uri, amount_inr, "INR", transaction_ref)
 
-    def generate_solana_pay_qr(self, recipient_pubkey: str, amount_sol: float, reference: str, memo: str = "Qmoosa B2B") -> Dict[str, Any]:
+    def generate_solana_pay_qr(self, recipient_pubkey: str, amount_sol: float, reference: str, memo: str = "Qmoosa B2B") -> dict[str, Any]:
         """
         Generates Solana Pay specification URI.
         """
@@ -58,7 +57,7 @@ class DynamicQREngine:
         uri = f"solana:{recipient_pubkey}?{urllib.parse.urlencode(params)}"
         return self._package_qr_response(PaymentRail.SOLANA_PAY, uri, amount_sol, "SOL", reference)
 
-    def generate_algorand_qr(self, recipient_address: str, amount_microalgo: int, note: str = "x402_settlement") -> Dict[str, Any]:
+    def generate_algorand_qr(self, recipient_address: str, amount_microalgo: int, note: str = "x402_settlement") -> dict[str, Any]:
         """
         Generates Algorand standard deep-link URI (Pera, Defly).
         """
@@ -66,14 +65,14 @@ class DynamicQREngine:
         uri = f"algorand://{recipient_address}?amount={amount_microalgo}&note={encoded_note}"
         return self._package_qr_response(PaymentRail.ALGORAND, uri, amount_microalgo / 1e6, "ALGO", note)
 
-    def generate_lightning_qr(self, bolt11_invoice: str) -> Dict[str, Any]:
+    def generate_lightning_qr(self, bolt11_invoice: str) -> dict[str, Any]:
         """
         Generates Bitcoin Lightning Network URI.
         """
         uri = f"lightning:{bolt11_invoice}"
         return self._package_qr_response(PaymentRail.LIGHTNING, uri, 0.0, "BTC_SATS", "ln_invoice")
 
-    def _package_qr_response(self, rail: str, uri: str, amount: float, currency: str, ref: str) -> Dict[str, Any]:
+    def _package_qr_response(self, rail: str, uri: str, amount: float, currency: str, ref: str) -> dict[str, Any]:
         """
         Creates SVG matrix and Base64 representation suitable for Flutter/Web.
         """
